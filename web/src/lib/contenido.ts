@@ -57,15 +57,16 @@ export type Contenido = Omit<typeof datos, 'blog' | 'catalogo' | 'paginas' | 'en
 
 const RUTAS_RESERVADAS = new Set(['blog', 'catalogo', 'condiciones', 'aviso-legal', 'privacidad', 'gracias', 'newsletter-gracias', 'newsletter-error', 'enlaces', '404']);
 
-export const temas: Record<string, { principal: string; oscuro: string; suave: string }> = {
+export const temas: Record<string, { principal: string; oscuro: string; suave: string; acento?: string; tierra?: string }> = {
   verde: { principal: '#2f842b', oscuro: '#1b3a1a', suave: '#f0f7ec' },
   azul: { principal: '#1f6fb2', oscuro: '#12304d', suave: '#eaf3fb' },
   terracota: { principal: '#b5532f', oscuro: '#4a2214', suave: '#fbf0ea' },
+  marca: { principal: '#2C7A4D', oscuro: '#444037', suave: '#F8F7F3', acento: '#FFB33F', tierra: '#865E52' },
 };
 
 export const estilos = ['clasico', 'moderno', 'editorial'];
 
-const projectId = import.meta.env.SANITY_PROJECT_ID;
+const projectId = import.meta.env.SANITY_PROJECT_ID ?? 'vhx7wlp0';
 const dataset = import.meta.env.SANITY_DATASET ?? 'production';
 
 const consulta = `{
@@ -286,7 +287,19 @@ function desdeArchivo(): Contenido {
 }
 
 export async function getContenido(): Promise<Contenido> {
-  return projectId ? desdeSanity() : desdeArchivo();
+  if (!projectId) return desdeArchivo();
+
+  try {
+    return await desdeSanity();
+  } catch (error) {
+    // En desarrollo, que Sanity esté inaccesible (sin red o sin permisos) no debe
+    // impedir abrir la web: usamos el contenido local y dejamos una pista clara.
+    if (import.meta.env.DEV) {
+      console.warn('[Copy Rural] Sanity no está disponible; se muestran los datos locales de ejemplo.', error);
+      return desdeArchivo();
+    }
+    throw error;
+  }
 }
 
 // Entradas del blog, de la más reciente a la más antigua.

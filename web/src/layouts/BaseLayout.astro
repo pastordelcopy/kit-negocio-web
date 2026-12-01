@@ -43,7 +43,7 @@ const gtm = valido(c.buscadores.gtm, /^GTM-[A-Z0-9]{4,15}$/);
 const pixel = valido(c.buscadores.metaPixel, /^\d{8,20}$/);
 ---
 <!doctype html>
-<html lang="es" data-estilo={estilo} style={`--principal:${t.principal};--oscuro:${t.oscuro};--suave:${t.suave}`}>
+<html lang="es" data-estilo={estilo} style={`--principal:${t.principal};--oscuro:${t.oscuro};--suave:${t.suave};--acento:${t.acento ?? '#FFB33F'};--tierra:${t.tierra ?? t.oscuro}`}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
